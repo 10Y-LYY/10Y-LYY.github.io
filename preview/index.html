@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KernelSU · 管理器界面预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 18% 0%,#1e2b33 0%,#131b20 46%,#0b0f12 100%);
+  min-height:100vh;color:#e7eef0;display:flex;flex-direction:column;align-items:center;padding:30px 16px 56px}
+.top{text-align:center;margin-bottom:24px}
+.top .logo{width:54px;height:54px;margin-bottom:10px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+.top h1{font-size:23px;font-weight:700;letter-spacing:.4px}
+.top h1 span{color:#4fd18b}
+.top p{color:#8a9aa2;font-size:13px;margin-top:7px}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.nav{display:flex;flex-direction:column;gap:4px;width:190px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px;max-height:640px;overflow-y:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav .grp{font-size:10px;color:#5f747d;padding:8px 12px 4px;letter-spacing:1px}
+.nav button{display:flex;align-items:center;gap:11px;padding:9px 12px;border:0;border-radius:11px;
+  background:transparent;color:#9fb0b8;font-size:13.5px;cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.nav button:hover{background:rgba(79,209,139,.09);color:#dbe9e4}
+.nav button.on{background:#2c7d59;color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(44,125,89,.35)}
+.nav .ic{width:17px;height:17px}
+.watch-wrap{display:flex;flex-direction:column;align-items:center}
+.watch{width:336px;height:480px;border-radius:46px;background:#050505;padding:9px;position:relative;
+  box-shadow:0 30px 70px rgba(0,0,0,.62),0 0 0 2px #2b322f,inset 0 0 0 1px #39423d}
+.watch::before{content:"";position:absolute;top:13px;left:50%;width:62px;height:11px;background:#050505;
+  border-radius:0 0 8px 8px;z-index:20}
+.screen{width:318px;height:462px;border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surface)}
+.screen{--primary:#1b7d55;--on-primary:#fff;--primary-container:#bdf0d6;--on-primary-container:#003b27;
+  --secondary-container:#dcefe3;--on-secondary-container:#183b2a;--tertiary-container:#dce7f5;--on-tertiary-container:#28384f;
+  --surface:#ffffff;--surface-dim:#e9edea;--surface-container-low:#f6f8f6;--surface-container:#eef2ef;--surface-container-high:#e7ece8;
+  --on-surface:#1b201c;--on-surface-variant:#5e655f;--outline:#c5ccc6;--error:#b3261e;--error-container:#f9dedc}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ic svg{width:100%;height:100%;display:block}
+.view{display:none;width:100%;height:100%;flex-direction:column}
+.view.on{display:flex;animation:viewIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.05)}}
+@keyframes prun{from{width:0}to{width:100%}}
+.d1{animation:fadeUp .34s .04s ease-out backwards}
+.d2{animation:fadeUp .34s .09s ease-out backwards}
+.d3{animation:fadeUp .34s .14s ease-out backwards}
+.d4{animation:fadeUp .34s .19s ease-out backwards}
+.statusbar{height:20px;flex:0 0 20px}
+.appbar{flex:0 0 auto;padding:2px 20px 8px;display:flex;align-items:center;gap:14px}
+.appbar.big{min-height:66px;align-items:flex-start;padding-top:6px}
+.appbar .bigtitle{font-size:30px;font-weight:500;color:var(--on-surface);letter-spacing:-.5px;line-height:1.15}
+.appbar .title{font-size:23px;font-weight:500;color:var(--on-surface);letter-spacing:-.3px}
+.appbar .grow{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--on-surface-variant);transition:background .18s,transform .12s}
+.iconbtn:hover{background:var(--surface-container)}
+.iconbtn:active{transform:scale(.9)}
+.iconbtn .ic{width:21px;height:21px}
+.backbtn{background:var(--surface-container);color:var(--on-surface)}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.body>*{flex-shrink:0}
+.body::-webkit-scrollbar{display:none}
+.status-card{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:28px;
+  padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s}
+.status-card:active{transform:scale(.99)}
+.status-card.off{background:var(--surface-container-high);color:var(--on-surface-variant)}
+.status-card .lead{width:42px;height:42px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.status-card.off .lead{background:var(--on-surface-variant)}
+.status-card .lead .ic{width:24px;height:24px}
+.status-card .txt{flex:1;min-width:0}
+.status-card .t{font-size:16px;font-weight:700}
+.status-card .s{font-size:13px;opacity:.72;margin-top:2px}
+.pill{background:var(--primary);color:var(--on-primary);border-radius:9px;padding:4px 11px;font-size:12px;font-weight:700;flex:0 0 auto}
+.seg{background:var(--surface-container-low);border-radius:20px;overflow:hidden}
+.seg .row{min-height:56px;padding:10px 16px;display:flex;align-items:center;gap:14px;position:relative;cursor:pointer}
+.seg .row.div::after{content:"";position:absolute;left:56px;right:0;bottom:0;height:1px;background:var(--outline);opacity:.5}
+.seg .row:active{background:var(--surface-container)}
+.seg .lead{width:26px;height:26px;flex:0 0 26px;color:var(--primary)}
+.seg .lead .ic{width:23px;height:23px}
+.seg .lead.c2{color:#4a6fa5}
+.seg .m{flex:1;min-width:0}
+.seg .h{font-size:14px;color:var(--on-surface);font-weight:500}
+.seg .sub{font-size:12px;color:var(--on-surface-variant);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg .trail{color:var(--on-surface-variant);flex:0 0 auto;font-size:13px}
+.seg .trail .ic{width:18px;height:18px}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--on-surface-variant);flex:0 0 20px;
+  display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.radio.on{border-color:var(--primary)}
+.radio.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.checkbox{width:20px;height:20px;border-radius:5px;border:2px solid var(--on-surface-variant);flex:0 0 20px;
+  display:flex;align-items:center;justify-content:center;color:#fff}
+.checkbox.on{background:var(--primary);border-color:var(--primary)}
+.checkbox .ic{width:14px;height:14px;opacity:0}
+.checkbox.on .ic{opacity:1}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--surface-container-high);padding:3px;cursor:pointer;
+  flex:0 0 46px;transition:background .25s;border:2px solid var(--outline);position:relative}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw .knob{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  transition:transform .25s;position:absolute;left:3px;top:3px}
+.sw.on .knob{transform:translateX(18px)}
+.btn{flex:0 0 auto;margin:2px 16px 14px;height:48px;border-radius:24px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;cursor:pointer;transition:transform .14s,filter .18s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn.grey{background:var(--surface-container-high);color:var(--on-surface-variant)}
+.tabbar{flex:0 0 66px;background:var(--surface);border-top:1px solid var(--surface-container-high);
+  display:flex;justify-content:space-around;align-items:center;padding-bottom:4px}
+.tab{width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.tab .pil{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  color:var(--on-surface-variant);transition:background .22s,width .22s}
+.tab.on .pil{background:var(--secondary-container);color:var(--primary);width:64px}
+.tab .ic{width:22px;height:22px}
+.tab .l{font-size:11px;color:var(--on-surface-variant)}
+.tab.on .l{color:var(--primary);font-weight:700}
+.search{margin:0 16px 10px;height:42px;border-radius:21px;background:var(--surface-container-high);
+  display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--on-surface-variant);cursor:pointer}
+.search .ic{width:19px;height:19px}
+.search .ph{font-size:13px;flex:1}
+.search .clear{width:20px;height:20px;border-radius:10px;background:var(--outline);color:#fff;
+  display:none;align-items:center;justify-content:center;font-size:14px}
+.search.has .clear{display:flex}
+.kwpanel{margin:-4px 16px 10px;display:none;flex-direction:column;gap:8px}
+.kwpanel.show{display:flex;animation:fadeUp .22s ease-out}
+.kwpanel .r{display:flex;gap:8px}
+.kw{height:28px;padding:0 12px;border-radius:14px;background:var(--surface-container);font-size:12px;
+  color:var(--primary);display:flex;align-items:center;cursor:pointer}
+.sortrow{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.chip{height:29px;padding:0 13px;border-radius:15px;background:var(--surface-container);color:var(--on-surface-variant);
+  display:flex;align-items:center;font-size:12px;cursor:pointer;transition:background .18s,color .18s}
+.chip.on{background:var(--secondary-container);color:var(--on-primary-container);font-weight:700}
+.mod{background:var(--surface-container-low);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.mod .ava{width:38px;height:38px;border-radius:50%;background:var(--surface-container-high);flex:0 0 38px;
+  display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.mod .ava .ic{width:21px;height:21px}
+.mod .m{flex:1;min-width:0}
+.mod .h{font-size:13px;font-weight:700;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .s{font-size:11px;color:var(--on-surface-variant);margin-top:2px}
+.mini{height:28px;padding:0 13px;border-radius:14px;font-size:12px;font-weight:700;display:flex;align-items:center;cursor:pointer;flex:0 0 auto}
+.mini.pri{background:var(--primary);color:#fff}
+.mini.ton{background:var(--secondary-container);color:var(--on-primary-container)}
+.fab{width:52px;height:52px;border-radius:16px;background:var(--primary-container);color:var(--on-primary-container);
+  position:absolute;right:18px;bottom:82px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.18);z-index:5}
+.fab .ic{width:26px;height:26px}
+.brand{display:flex;flex-direction:column;align-items:center;padding:14px 0 8px}
+.brand .lg{width:76px;height:76px;border-radius:22px;animation:breathe 2.4s infinite}
+.brand .n{font-size:21px;font-weight:700;margin-top:12px;color:var(--on-surface)}
+.brand .v{font-size:13px;color:var(--on-surface-variant);margin-top:4px}
+.hero{display:flex;flex-direction:column;align-items:center;padding:12px 0 6px}
+.hero .ava{width:56px;height:56px;border-radius:16px;background:var(--surface-container-high);color:var(--primary);
+  display:flex;align-items:center;justify-content:center}
+.hero .ava .ic{width:28px;height:28px}
+.hero .n{font-size:15px;font-weight:600;color:var(--on-surface);margin-top:10px}
+.hero .s{font-size:11px;color:var(--on-surface-variant);margin-top:4px}
+.group-label{font-size:11px;color:var(--primary);margin:2px 4px 0}
+.readme{padding:14px;font-size:12px;color:var(--on-surface-variant);line-height:1.6}
+.danger{color:var(--error)}
+.flashing{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.flashing .lg{width:80px;height:80px;border-radius:50%;animation:breathe 1.8s infinite}
+.flashing .t{font-size:17px;font-weight:700;color:var(--on-surface);margin-top:18px}
+.flashing .s{font-size:12px;color:var(--on-surface-variant);margin-top:7px;text-align:center;padding:0 30px}
+.progress{width:210px;height:7px;border-radius:4px;background:var(--surface-container-high);margin-top:24px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:4px;transition:width .12s;width:0}
+.pct{font-size:12px;color:var(--primary);margin-top:12px}
+.sheet{position:absolute;inset:0;z-index:30;display:none}
+.sheet.show{display:block}
+.sheet .mask{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.sheet .panel{position:absolute;left:12px;right:12px;bottom:12px;background:var(--surface);border-radius:26px;
+  padding:14px 18px 20px;animation:fadeUp .25s ease-out}
+.sheet .h{text-align:center;font-size:14px;font-weight:700;color:var(--on-surface);padding:6px 0 10px}
+.sheet .sub{text-align:center;font-size:11px;color:var(--on-surface-variant);margin-top:-6px;margin-bottom:8px}
+.sheet .it{height:42px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--on-surface);}
+.sheet .it.div{border-bottom:1px solid var(--surface-container)}
+.sheet .it.cancel{color:var(--primary);font-weight:700;margin-top:4px}
+.sheet .acts{display:flex;gap:8px;margin-top:14px}
+.sheet .acts .abtn{flex:1;height:40px;border-radius:20px;background:var(--primary);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:13px;cursor:pointer}
+.sheet .acts .abtn.ghost{background:var(--surface-container);color:var(--on-surface-variant)}
+.sheet .acts .abtn.danger{background:var(--error)}
+.sheet .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sheet .opt{height:40px;border-radius:12px;background:var(--surface-container);padding:0 14px;display:flex;
+  align-items:center;font-size:13px;color:var(--on-surface);cursor:pointer}
+.sheet .opt.sel{background:var(--secondary-container);color:var(--on-primary-container)}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(27,32,28,.92);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:12px;z-index:50;opacity:0;transition:opacity .25s;white-space:nowrap}
+.toast.show{opacity:1}
+.preview-card{background:var(--surface-container-low);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.preview-card .t{font-size:15px;color:var(--on-surface)}
+.preview-card .in{background:var(--secondary-container);border-radius:14px;padding:12px 14px}
+.preview-card .in .h{font-size:12px;color:var(--on-secondary-container)}
+.preview-card .in .s{font-size:10px;color:var(--on-secondary-container);opacity:.72;margin-top:2px}
+.preview-card.dark{background:#1b201c}
+.preview-card.dark .t{color:#fff}
+.legend{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;justify-content:center}
+.legend span{font-size:11px;color:#82949c;background:rgba(255,255,255,.05);padding:5px 11px;border-radius:20px}
+.tip{color:#71838b;font-size:12px;margin-top:20px;text-align:center;max-width:600px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top">
+  <img class="logo" src="common/images/logo.png">
+  <h1>KernelSU <span>· 管理器界面</span></h1>
+  <p>严格对齐安卓版 KernelSU Manager · 13 个页面 · 完整交互 · Material 3 Expressive</p>
+</div>
+
+<div class="stage">
+  <div class="nav" id="nav">
+    <div class="grp">主要界面</div>
+    <button class="on" data-v="home"><span class="ic" data-ic="home"></span>主页</button>
+    <button data-v="super"><span class="ic" data-ic="shield"></span>超级用户</button>
+    <button data-v="module"><span class="ic" data-ic="module"></span>模块</button>
+    <button data-v="store"><span class="ic" data-ic="store"></span>模块仓库</button>
+    <button data-v="settings"><span class="ic" data-ic="settings"></span>设置</button>
+    <button data-v="about"><span class="ic" data-ic="info"></span>关于</button>
+    <button data-v="install"><span class="ic" data-ic="download"></span>安装</button>
+    <div class="grp">详情与设置</div>
+    <button data-v="appdetail"><span class="ic" data-ic="shield"></span>应用详情</button>
+    <button data-v="moduledetail"><span class="ic" data-ic="module"></span>模块详情</button>
+    <button data-v="storedetail"><span class="ic" data-ic="store"></span>仓库详情</button>
+    <button data-v="theme"><span class="ic" data-ic="palette"></span>主题设置</button>
+    <button data-v="uninstall"><span class="ic" data-ic="filter"></span>卸载</button>
+    <button data-v="sulog"><span class="ic" data-ic="log"></span>授权日志</button>
+  </div>
+
+  <div class="watch-wrap">
+    <div class="watch"><div class="screen" id="screen">
+
+      <!-- 主页 -->
+      <div class="view on" id="v-home">
+        <div class="statusbar"></div>
+        <div class="appbar big"><div class="bigtitle">KernelSU</div><div class="grow"></div>
+          <div class="iconbtn" onclick="reboot()"><span class="ic" data-ic="reboot"></span></div></div>
+        <div class="body">
+          <div class="status-card d1" id="statusCard" onclick="go('install')">
+            <div class="lead"><span class="ic" data-ic="check"></span></div>
+            <div class="txt"><div class="t" id="statT">工作中</div><div class="s" id="statS">版本：3.2.3-1</div></div>
+            <div class="pill">LKM</div>
+          </div>
+          <div class="seg d2">
+            <div class="row div"><span class="lead"><span class="ic" data-ic="tag"></span></span><div class="m"><div class="h">管理器版本</div><div class="sub">3.2.3 (323)</div></div></div>
+            <div class="row div"><span class="lead"><span class="ic" data-ic="chip"></span></span><div class="m"><div class="h">内核版本</div><div class="sub">5.10.246-android12</div></div></div>
+            <div class="row div"><span class="lead"><span class="ic" data-ic="phone"></span></span><div class="m"><div class="h">设备型号</div><div class="sub">Xiaomi Watch S4</div></div></div>
+            <div class="row"><span class="lead"><span class="ic" data-ic="fingerprint"></span></span><div class="m"><div class="h">系统指纹</div><div class="sub">release-keys</div></div></div>
+          </div>
+          <div class="seg d3">
+            <div class="row div"><span class="lead c2"><span class="ic" data-ic="shield"></span></span><div class="m"><div class="h">SELinux 状态</div><div class="sub">强制执行</div></div></div>
+            <div class="row"><span class="lead c2"><span class="ic" data-ic="filter"></span></span><div class="m"><div class="h">Seccomp 状态</div><div class="sub">严格模式</div></div></div>
+          </div>
+          <div class="seg d4">
+            <div class="row div" onclick="go('about')"><span class="lead"><span class="ic" data-ic="heart"></span></span><div class="m"><div class="h">支持开发</div><div class="sub">KernelSU 将保持免费开源</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row" onclick="toast('kernelsu.org')"><span class="lead"><span class="ic" data-ic="book"></span></span><div class="m"><div class="h">了解 KernelSU</div><div class="sub">了解如何安装与开发模块</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on" onclick="go('home')"><div class="pil"><span class="ic" data-ic="home"></span></div><div class="l">主页</div></div>
+          <div class="tab" onclick="go('super')"><div class="pil"><span class="ic" data-ic="shield"></span></div><div class="l">超级用户</div></div>
+          <div class="tab" onclick="go('module')"><div class="pil"><span class="ic" data-ic="module"></span></div><div class="l">模块</div></div>
+          <div class="tab" onclick="go('settings')"><div class="pil"><span class="ic" data-ic="settings"></span></div><div class="l">设置</div></div>
+        </div>
+        <div class="sheet" id="rebootSheet">
+          <div class="mask" onclick="reboot()"></div>
+          <div class="panel"><div class="h">重启</div>
+            <div class="it div" onclick="doReboot('重启')">重启</div><div class="it div" onclick="doReboot('软重启')">软重启</div>
+            <div class="it div" onclick="doReboot('重启到 Recovery')">重启到 Recovery</div>
+            <div class="it div" onclick="doReboot('重启到 Bootloader')">重启到 Bootloader</div>
+            <div class="it div" onclick="doReboot('重启到 Download')">重启到 Download</div>
+            <div class="it div" onclick="doReboot('重启到 EDL')">重启到 EDL</div>
+            <div class="it cancel" onclick="reboot()">取消</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 超级用户 -->
+      <div class="view" id="v-super">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="title">超级用户</div></div>
+        <div class="search" id="superSearch" onclick="toggleKw('super')"><span class="ic" data-ic="search"></span><span class="ph" id="superPh">搜索应用</span><span class="clear" onclick="event.stopPropagation();clearKw('super')">×</span></div>
+        <div class="kwpanel" id="superKw"><div class="r"><div class="kw" onclick="setKw('super','KernelSU')">KernelSU</div><div class="kw" onclick="setKw('super','Magisk')">Magisk</div><div class="kw" onclick="setKw('super','LSPosed')">LSPosed</div></div><div class="r"><div class="kw" onclick="setKw('super','系统')">系统</div><div class="kw" onclick="setKw('super','终端')">终端</div><div class="kw" onclick="setKw('super','')">全部</div></div></div>
+        <div class="body" style="padding-top:0">
+          <div class="sortrow"><div class="chip on" id="fSys" onclick="filter('sys')">显示系统应用</div><div class="chip on" id="fMain" onclick="filter('main')">仅主用户</div></div>
+          <div class="seg" id="superList"></div>
+        </div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="pil"><span class="ic" data-ic="home"></span></div><div class="l">主页</div></div>
+          <div class="tab on" onclick="go('super')"><div class="pil"><span class="ic" data-ic="shield"></span></div><div class="l">超级用户</div></div>
+          <div class="tab" onclick="go('module')"><div class="pil"><span class="ic" data-ic="module"></span></div><div class="l">模块</div></div>
+          <div class="tab" onclick="go('settings')"><div class="pil"><span class="ic" data-ic="settings"></span></div><div class="l">设置</div></div>
+        </div>
+      </div>
+
+      <!-- 模块 -->
+      <div class="view" id="v-module">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="title">模块</div></div>
+        <div class="search" id="moduleSearch" onclick="toggleKw('module')"><span class="ic" data-ic="search"></span><span class="ph" id="modulePh">搜索模块</span><span class="clear" onclick="event.stopPropagation();clearKw('module')">×</span></div>
+        <div class="kwpanel" id="moduleKw"><div class="r"><div class="kw" onclick="setKw('module','月虹')">月虹</div><div class="kw" onclick="setKw('module','GPU')">GPU</div><div class="kw" onclick="setKw('module','广告')">广告</div></div><div class="r"><div class="kw" onclick="setKw('module','优化')">优化</div><div class="kw" onclick="setKw('module','')">全部</div></div></div>
+        <div class="body" style="padding-top:0">
+          <div class="sortrow"><div class="chip on" id="ms0" onclick="modSort(0)">可执行优先</div><div class="chip" id="ms1" onclick="modSort(1)">已启用优先</div></div>
+          <div id="moduleList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="fab" onclick="go('store')"><span class="ic" data-ic="add"></span></div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="pil"><span class="ic" data-ic="home"></span></div><div class="l">主页</div></div>
+          <div class="tab" onclick="go('super')"><div class="pil"><span class="ic" data-ic="shield"></span></div><div class="l">超级用户</div></div>
+          <div class="tab on" onclick="go('module')"><div class="pil"><span class="ic" data-ic="module"></span></div><div class="l">模块</div></div>
+          <div class="tab" onclick="go('settings')"><div class="pil"><span class="ic" data-ic="settings"></span></div><div class="l">设置</div></div>
+        </div>
+      </div>
+
+      <!-- 模块仓库 -->
+      <div class="view" id="v-store">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="title">模块仓库</div></div>
+        <div class="search" id="storeSearch" onclick="toggleKw('store')"><span class="ic" data-ic="search"></span><span class="ph" id="storePh">搜索模块</span><span class="clear" onclick="event.stopPropagation();clearKw('store')">×</span></div>
+        <div class="kwpanel" id="storeKw"><div class="r"><div class="kw" onclick="setKw('store','性能')">性能</div><div class="kw" onclick="setKw('store','游戏')">游戏</div><div class="kw" onclick="setKw('store','GPU')">GPU</div></div><div class="r"><div class="kw" onclick="setKw('store','电池')">电池</div><div class="kw" onclick="setKw('store','网络')">网络</div><div class="kw" onclick="setKw('store','')">全部</div></div></div>
+        <div class="body" style="padding-top:0">
+          <div class="sortrow"><div class="chip on" id="rs0" onclick="repoSort(0)">名称</div><div class="chip" id="rs1" onclick="repoSort(1)">星标数</div><div class="chip" id="rs2" onclick="repoSort(2)">更新时间</div></div>
+          <div id="storeList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="pil"><span class="ic" data-ic="home"></span></div><div class="l">主页</div></div>
+          <div class="tab" onclick="go('super')"><div class="pil"><span class="ic" data-ic="shield"></span></div><div class="l">超级用户</div></div>
+          <div class="tab on" onclick="go('module')"><div class="pil"><span class="ic" data-ic="module"></span></div><div class="l">模块</div></div>
+          <div class="tab" onclick="go('settings')"><div class="pil"><span class="ic" data-ic="settings"></span></div><div class="l">设置</div></div>
+        </div>
+      </div>
+
+      <!-- 设置 -->
+      <div class="view" id="v-settings">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="title">设置</div></div>
+        <div class="body">
+          <div class="seg d1">
+            <div class="row div"><span class="lead"><span class="ic" data-ic="update"></span></span><div class="m"><div class="h">检查更新</div><div class="sub">自动检查最新版本</div></div><div class="sw" data-k="update" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div"><span class="lead"><span class="ic" data-ic="module"></span></span><div class="m"><div class="h">检查模块更新</div><div class="sub">启动时检查模块更新</div></div><div class="sw" data-k="modupd" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row" onclick="go('theme')"><span class="lead"><span class="ic" data-ic="palette"></span></span><div class="m"><div class="h">主题设置</div><div class="sub" id="themeSub">跟随系统</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+          </div>
+          <div class="seg d2">
+            <div class="row div"><span class="lead"><span class="ic" data-ic="terminal"></span></span><div class="m"><div class="h">传统 SU 命令支持</div><div class="sub">通过 /system/bin/su 获取 Root</div></div><div class="sw" data-k="su" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div"><span class="lead"><span class="ic" data-ic="log"></span></span><div class="m"><div class="h">SU 日志</div><div class="sub">记录 Root 授权使用情况</div></div><div class="sw" data-k="sulog" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div" onclick="go('sulog')"><span class="lead"><span class="ic" data-ic="log"></span></span><div class="m"><div class="h">查看授权日志</div><div class="sub">最近的 Root 授权记录</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row"><span class="lead"><span class="ic" data-ic="root"></span></span><div class="m"><div class="h">ADB Root</div><div class="sub">以 Root 权限运行 adbd</div></div><div class="sw" data-k="adb" onclick="setSw(this)"><div class="knob"></div></div></div>
+          </div>
+          <div class="seg d3">
+            <div class="row div"><span class="lead"><span class="ic" data-ic="module"></span></span><div class="m"><div class="h">默认卸载模块</div><div class="sub">App Profile 的全局默认值</div></div><div class="sw" data-k="umount" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div"><span class="lead"><span class="ic" data-ic="code"></span></span><div class="m"><div class="h">WebView 调试</div><div class="sub">可用于调试 WebUI</div></div><div class="sw" data-k="webdebug" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div" onclick="go('uninstall')"><span class="lead"><span class="ic" data-ic="filter"></span></span><div class="m"><div class="h">卸载</div><div class="sub">临时卸载 / 永久卸载 / 恢复原厂镜像</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row" onclick="go('about')"><span class="lead"><span class="ic" data-ic="info"></span></span><div class="m"><div class="h">关于</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab" onclick="go('home')"><div class="pil"><span class="ic" data-ic="home"></span></div><div class="l">主页</div></div>
+          <div class="tab" onclick="go('super')"><div class="pil"><span class="ic" data-ic="shield"></span></div><div class="l">超级用户</div></div>
+          <div class="tab" onclick="go('module')"><div class="pil"><span class="ic" data-ic="module"></span></div><div class="l">模块</div></div>
+          <div class="tab on" onclick="go('settings')"><div class="pil"><span class="ic" data-ic="settings"></span></div><div class="l">设置</div></div>
+        </div>
+      </div>
+
+      <!-- 关于 -->
+      <div class="view" id="v-about">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('settings')"><span class="ic" data-ic="back"></span></div><div class="title">关于</div></div>
+        <div class="body">
+          <div class="brand d1"><img class="lg" src="common/images/logo.png"><div class="n">KernelSU</div><div class="v">v3.2.3 (323)</div></div>
+          <div class="seg d2">
+            <div class="row div"><div class="m"><div class="h">应用名称</div></div><div class="trail">KernelSU</div></div>
+            <div class="row div"><div class="m"><div class="h">版本号</div></div><div class="trail">v3.2.3 (323)</div></div>
+            <div class="row div"><div class="m"><div class="h">平台版本</div></div><div class="trail">Xiaomi Vela Watch</div></div>
+            <div class="row"><div class="m"><div class="h">开发者</div></div><div class="trail">KernelSU 社区</div></div>
+          </div>
+          <div class="seg d3">
+            <div class="row div" onclick="toast('kernelsu.org')"><span class="lead"><span class="ic" data-ic="book"></span></span><div class="m"><div class="h">了解 KernelSU</div><div class="sub">kernelsu.org</div></div></div>
+            <div class="row" onclick="toast('github.com/tiann/KernelSU')"><span class="lead"><span class="ic" data-ic="code"></span></span><div class="m"><div class="h">查看源码</div><div class="sub">github.com/tiann/KernelSU</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 安装 -->
+      <div class="view" id="v-install">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('home')"><span class="ic" data-ic="back"></span></div><div class="title">安装</div></div>
+        <div class="body" id="installBody">
+          <div class="seg d1" id="methodList">
+            <div class="row div" onclick="pick(this,0)"><div class="m"><div class="h">直接安装（推荐）</div></div><div class="radio on"></div></div>
+            <div class="row div" onclick="pick(this,1)"><div class="m"><div class="h">选择文件并修补</div><div class="sub">建议选择 boot 分区镜像</div></div><div class="radio"></div></div>
+            <div class="row" onclick="pick(this,2)"><div class="m"><div class="h">下载文件并修补</div><div class="sub" id="dlSub">完整 OTA 镜像或 factory 镜像</div></div><div class="radio"></div></div>
+          </div>
+          <div class="seg d2">
+            <div class="row div" onclick="cyclePart()"><span class="lead"><span class="ic" data-ic="edit"></span></span><div class="m"><div class="h">选择分区</div><div class="sub" id="partSub">boot</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row div" onclick="toast('已选择：kernelsu.ko')"><span class="lead"><span class="ic" data-ic="file"></span></span><div class="m"><div class="h">使用本地 LKM 文件</div><div class="sub">未选择</div></div><div class="checkbox" onclick="event.stopPropagation();chk(this)"><span class="ic" data-ic="checkSmall"></span></div></div>
+            <div class="row"><div class="m"><div class="h">安装到未使用的槽位（OTA 后）</div></div><div class="checkbox" onclick="chk(this)"><span class="ic" data-ic="checkSmall"></span></div></div>
+          </div>
+          <div class="seg d3">
+            <div class="row" onclick="adv(this)"><div class="m"><div class="h">高级选项</div></div><span class="trail"><span class="ic" data-ic="expand" id="advIc"></span></span></div>
+            <div class="row div advrow" style="display:none"><div class="m"><div class="h">总是给 shell 授予 Root 权限</div></div><div class="checkbox" onclick="chk(this)"><span class="ic" data-ic="checkSmall"></span></div></div>
+            <div class="row advrow" style="display:none"><div class="m"><div class="h">启动时强制启用 ADB 调试</div></div><div class="checkbox" onclick="chk(this)"><span class="ic" data-ic="checkSmall"></span></div></div>
+          </div>
+        </div>
+        <div class="btn" onclick="flash()" id="nextBtn">下一步</div>
+        <div class="flashing" id="flashView" style="display:none">
+          <img class="lg" src="common/images/logo.png">
+          <div class="t" id="flashT">刷写中</div>
+          <div class="s" id="flashS">正在修补并刷入 boot 镜像…</div>
+          <div class="progress"><i id="flashBar"></i></div>
+          <div class="pct" id="flashPct">0%</div>
+        </div>
+        <div class="sheet" id="urlSheet">
+          <div class="mask" onclick="urlSheet()"></div>
+          <div class="panel"><div class="h">输入链接</div><div class="sub">完整 OTA 镜像或 factory 镜像</div>
+            <div class="opts"><div class="opt sel" onclick="chooseUrl(this,0)">官方 OTA 完整镜像</div><div class="opt" onclick="chooseUrl(this,1)">Factory 镜像</div><div class="opt" onclick="chooseUrl(this,2)">自定义链接</div></div>
+            <div class="acts"><div class="abtn ghost" onclick="urlSheet()">取消</div><div class="abtn" onclick="confirmUrl()">确定</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 应用详情 -->
+      <div class="view" id="v-appdetail">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('super')"><span class="ic" data-ic="back"></span></div><div class="title">应用详情</div></div>
+        <div class="body">
+          <div class="hero d1"><div class="ava"><span class="ic" data-ic="module"></span></div><div class="n" id="adName">KernelSU</div><div class="s" id="adPkg">com.kernelsu.watch</div></div>
+          <div class="seg d2">
+            <div class="row div"><div class="m"><div class="h">授予 Root 权限</div><div class="sub">允许此应用获取超级用户权限</div></div><div class="sw" id="adGrant" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row div"><div class="m"><div class="h">授权通知</div><div class="sub">授予权限时显示通知</div></div><div class="sw on" onclick="setSw(this)"><div class="knob"></div></div></div>
+            <div class="row"><div class="m"><div class="h">记录日志</div><div class="sub">记录此应用的 Root 使用</div></div><div class="sw on" onclick="setSw(this)"><div class="knob"></div></div></div>
+          </div>
+          <div class="group-label">App Profile</div>
+          <div class="seg d3">
+            <div class="row div"><div class="m"><div class="h">名称</div></div><div class="trail">默认</div></div>
+            <div class="row div" onclick="cycleNs()"><div class="m"><div class="h">挂载命名空间</div></div><div class="trail" id="adNs">继承</div></div>
+            <div class="row"><div class="m"><div class="h">卸载模块</div><div class="sub">还原被模块修改的文件</div></div><div class="sw" onclick="setSw(this)"><div class="knob"></div></div></div>
+          </div>
+          <div class="seg"><div class="row" onclick="go('sulog')"><div class="m"><div class="h">查看授权日志</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div></div>
+        </div>
+      </div>
+
+      <!-- 模块详情 -->
+      <div class="view" id="v-moduledetail">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('module')"><span class="ic" data-ic="back"></span></div><div class="title">模块详情</div></div>
+        <div class="body">
+          <div class="hero d1"><div class="ava"><span class="ic" data-ic="module"></span></div><div class="n" id="mdName">月虹一键隐藏环境</div><div class="s" id="mdVer">v1.4.2 · MoonRainbow</div></div>
+          <div class="seg d2"><div class="row"><div class="m"><div class="h">启用模块</div><div class="sub">重启后生效</div></div><div class="sw on" onclick="setSw(this)"><div class="knob"></div></div></div></div>
+          <div class="seg d3">
+            <div class="row div"><div class="m"><div class="h">版本</div></div><div class="trail" id="mdVer2">v1.4.2</div></div>
+            <div class="row div"><div class="m"><div class="h">作者</div></div><div class="trail">KernelSU 社区</div></div>
+            <div class="row"><div class="m"><div class="h">更新日志</div></div><div class="trail">点击查看</div></div>
+          </div>
+          <div class="seg d4"><div class="row" onclick="confirmUninstall()"><div class="m"><div class="h danger">卸载模块</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div></div>
+        </div>
+        <div class="sheet" id="mdSheet"><div class="mask" onclick="confirmUninstall()"></div><div class="panel"><div class="h">确定要卸载模块吗？</div><div class="acts"><div class="abtn ghost" onclick="confirmUninstall()">取消</div><div class="abtn danger" onclick="doUninstall()">卸载</div></div></div></div>
+      </div>
+
+      <!-- 仓库详情 -->
+      <div class="view" id="v-storedetail">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('store')"><span class="ic" data-ic="back"></span></div><div class="title">模块详情</div></div>
+        <div class="body">
+          <div class="hero d1"><div class="ava"><span class="ic" data-ic="module"></span></div><div class="n" id="sdName">游戏性能优化</div><div class="s" id="sdSub">v3.0.1 · ★ 2100</div></div>
+          <div class="seg d2">
+            <div class="row div"><div class="m"><div class="h">版本</div></div><div class="trail" id="sdVer">v3.0.1</div></div>
+            <div class="row div"><div class="m"><div class="h">GitHub 星标</div></div><div class="trail" id="sdStars">2100</div></div>
+            <div class="row"><div class="m"><div class="h">许可证</div></div><div class="trail">GPL-3.0</div></div>
+          </div>
+          <div class="group-label">说明文档</div>
+          <div class="seg d3"><div class="readme" id="sdReadme">这是一个用于 KernelSU 的功能模块，提供额外的系统增强能力。安装后需要重启设备才能生效。</div></div>
+          <div class="seg d4">
+            <div class="row div" onclick="toast('主页：github.com/tiann/KernelSU')"><span class="lead"><span class="ic" data-ic="book"></span></span><div class="m"><div class="h">主页</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row div" onclick="toast('源码：github.com/tiann/KernelSU')"><span class="lead"><span class="ic" data-ic="code"></span></span><div class="m"><div class="h">源码</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row" onclick="toast('支持：github.com/tiann/KernelSU')"><span class="lead"><span class="ic" data-ic="heart"></span></span><div class="m"><div class="h">支持</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+          </div>
+        </div>
+        <div class="btn" id="sdBtn" onclick="sdInstall()">安装</div>
+      </div>
+
+      <!-- 主题设置 -->
+      <div class="view" id="v-theme">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('settings')"><span class="ic" data-ic="back"></span></div><div class="title">主题设置</div></div>
+        <div class="body">
+          <div class="group-label">主题模式</div>
+          <div class="seg d1">
+            <div class="row div" onclick="chooseTheme(this,0)"><span class="lead"><span class="ic" data-ic="palette"></span></span><div class="m"><div class="h">跟随系统</div></div><div class="radio" id="th0"></div></div>
+            <div class="row div" onclick="chooseTheme(this,1)"><span class="lead"><span class="ic" data-ic="check"></span></span><div class="m"><div class="h">浅色</div></div><div class="radio" id="th1"></div></div>
+            <div class="row" onclick="chooseTheme(this,2)"><span class="lead"><span class="ic" data-ic="settings"></span></span><div class="m"><div class="h">深色</div></div><div class="radio" id="th2"></div></div>
+          </div>
+          <div class="group-label">预览</div>
+          <div class="preview-card d2" id="thPreview"><div class="t">KernelSU</div><div class="in"><div class="h">工作中</div><div class="s">版本：3.2.3-1</div></div></div>
+        </div>
+      </div>
+
+      <!-- 卸载 -->
+      <div class="view" id="v-uninstall">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('settings')"><span class="ic" data-ic="back"></span></div><div class="title">卸载</div></div>
+        <div class="body">
+          <div class="seg d1">
+            <div class="row div" onclick="uninstAct('temporary')"><div class="m"><div class="h">临时卸载</div><div class="sub">下次重启后恢复 KernelSU</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row div" onclick="uninstAct('permanent')"><div class="m"><div class="h danger">永久卸载</div><div class="sub">移除 Root 权限和所有模块</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+            <div class="row" onclick="uninstAct('restore')"><div class="m"><div class="h">恢复原厂镜像</div><div class="sub">从备份恢复，用于 OTA 前</div></div><span class="trail"><span class="ic" data-ic="chevron"></span></span></div>
+          </div>
+        </div>
+        <div class="sheet" id="unSheet"><div class="mask" onclick="uninstAct()"></div><div class="panel"><div class="h" id="unTitle">临时卸载</div><div class="sub" id="unMsg">临时卸载 KernelSU，下次重启后恢复</div><div class="acts"><div class="abtn ghost" onclick="uninstAct()">取消</div><div class="abtn danger" onclick="doUninst()">确定</div></div></div></div>
+      </div>
+
+      <!-- 授权日志 -->
+      <div class="view" id="v-sulog">
+        <div class="statusbar"></div>
+        <div class="appbar"><div class="backbtn iconbtn" onclick="go('settings')"><span class="ic" data-ic="back"></span></div><div class="title">授权日志</div><div class="grow"></div><div class="iconbtn" onclick="clearLog()"><span class="ic" data-ic="file"></span></div></div>
+        <div class="body"><div class="seg" id="logList"></div></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div></div>
+    <div class="legend"><span>13 个界面</span><span>Material 3 Expressive</span><span>搜索 / 筛选 / 排序可交互</span><span>开关状态持久化</span></div>
+  </div>
+</div>
+
+<div class="tip">以上为 Xiaomi Vela 手表端界面效果预览，控件形态与文案对齐安卓版 KernelSU Manager，交互功能可点击体验。完整可安装 rpk 与源码见同目录工程。</div>
+
+<script>
+const P={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+ module:'<path d="M10 3H4a1 1 0 0 0-1 1v6h4v4H3v6a1 1 0 0 0 1 1h6v-4h4v4h6a1 1 0 0 0 1-1v-6h-4v-4h4V4a1 1 0 0 0-1-1h-6v4h-4z"/>',
+ store:'<path d="M4 9h16l-1.2 11a1 1 0 0 1-1 .9H6.2a1 1 0 0 1-1-.9z"/><path d="M3 9 5 4h14l2 5"/>',
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1L4.2 17l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8L4.3 6.9 7 4.2l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3h4v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1L19.8 7l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v4h-.2a1.6 1.6 0 0 0-1.4 1z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ download:'<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/>',
+ check:'<path d="m5 12 4.5 4.5L19 7"/>',
+ checkSmall:'<path d="m5 12 4 4 10-9"/>',
+ tag:'<path d="M20.6 12.6 12.4 20.8a2 2 0 0 1-2.8 0L3 14.2V4a1 1 0 0 1 1-1h10.2l6.4 6.4a1.4 1.4 0 0 1 0 2.2z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+ chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+ fingerprint:'<path d="M12 4a8 8 0 0 0-8 8v3M12 4a8 8 0 0 1 8 8v3"/><path d="M8 20v-8a4 4 0 0 1 8 0v8M12 12v8"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+ heart:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ reboot:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ back:'<path d="M19 12H5m7 7-7-7 7-7"/>',
+ chevron:'<path d="m9 18 6-6-6-6"/>',
+ expand:'<path d="m6 9 6 6 6-6"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+ add:'<path d="M12 5v14M5 12h14"/>',
+ update:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+ terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+ log:'<path d="M8 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h7M9 13h7M9 17h4"/>',
+ root:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 12h8"/>'
+};
+function iconSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||'')+'</svg>'}
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=iconSvg(e.dataset.ic));
+
+/* ===== 持久化状态 ===== */
+const SKEY='ksu_preview_v1';
+function load(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(SKEY,JSON.stringify(st))}
+let st=Object.assign({installed:true,update:true,modupd:true,su:true,sulog:true,adb:false,umount:false,webdebug:false,
+ theme:0,fSys:true,fMain:true,kw:{},sw:{}},load());
+function saveSw(){save()}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600)}
+
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='home')renderStatus();
+  if(v==='settings')syncSettings();
+  if(v==='theme')syncTheme();
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* 主页状态 */
+function renderStatus(){
+  const c=document.getElementById('statusCard');
+  document.getElementById('statT').textContent=st.installed?'工作中':'未安装';
+  document.getElementById('statS').textContent=st.installed?'版本：3.2.3-1':'点击安装';
+  c.classList.toggle('off',!st.installed);
+  c.querySelector('.lead').innerHTML=iconSvg(st.installed?'check':'download');
+}
+
+/* 重启 */
+function reboot(){const s=document.getElementById('rebootSheet');s.classList.toggle('show')}
+function doReboot(label){
+  document.getElementById('rebootSheet').classList.remove('show');
+  go('home');toast('正在'+label+'…');
+  const card=document.getElementById('statusCard');card.style.opacity='.5';
+  setTimeout(()=>{card.style.opacity='1';toast(label+'完成')},1800);
+}
+
+/* 开关 */
+function setSw(el){
+  el.classList.toggle('on');el.classList.toggle('off');
+  const k=el.dataset.k;
+  if(k){st[k]=el.classList.contains('on');save();
+    if(k==='update'&&st.update)toast('已是最新版本')}
+}
+function syncSettings(){
+  document.querySelectorAll('#v-settings .sw[data-k]').forEach(el=>{
+    el.classList.toggle('on',!!st[el.dataset.k]);el.classList.toggle('off',!st[el.dataset.k]);
+  });
+  document.getElementById('themeSub').textContent=['跟随系统','浅色','深色'][st.theme];
+}
+
+/* 搜索关键词面板 */
+function toggleKw(k){document.getElementById(k+'Kw').classList.toggle('show')}
+function setKw(k,v){st.kw[k]=v;save();applyKw(k);document.getElementById(k+'Kw').classList.remove('show')}
+function clearKw(k){st.kw[k]='';save();applyKw(k)}
+function applyKw(k){
+  const el=document.getElementById(k+'Search'),ph=document.getElementById(k+'Ph');
+  ph.textContent=st.kw[k]||({super:'搜索应用',module:'搜索模块',store:'搜索模块'}[k]);
+  el.classList.toggle('has',!!st.kw[k]);
+  if(k==='super')renderSuper();if(k==='module')renderModule();if(k==='store')renderStore();
+}
+
+/* 超级用户 */
+const APPS=[
+ {n:'KernelSU',p:'com.kernelsu.watch',sys:false,main:true},
+ {n:'Magisk',p:'com.topjohnwu.magisk',sys:false,main:true},
+ {n:'LSPosed',p:'org.lsposed.manager',sys:false,main:true},
+ {n:'系统框架',p:'com.android.systemui',sys:true,main:true},
+ {n:'终端',p:'jackpal.androidterm',sys:true,main:false}
+];
+function renderSuper(){
+  const kw=(st.kw.super||'').toLowerCase();
+  const arr=APPS.filter(a=>(st.fSys||!a.sys)&&(st.fMain?a.main:true)&&(!kw||a.n.toLowerCase().includes(kw)||a.p.includes(kw)));
+  const box=document.getElementById('superList');
+  box.innerHTML=arr.length?arr.map((a,i)=>{
+    const idx=APPS.indexOf(a);const on=st.sw['app_'+a.n]!==undefined?st.sw['app_'+a.n]:(idx<3);
+    return '<div class="row div"><span class="lead" onclick="appDetail(\''+a.n+'\',\''+a.p+'\')"><span class="ic" data-ic="module"></span></span>'+
+      '<div class="m" onclick="appDetail(\''+a.n+'\',\''+a.p+'\')"><div class="h">'+a.n+'</div><div class="sub">'+a.p+'</div></div>'+
+      '<div class="sw '+(on?'on':'off')+'" data-sw="app_'+a.n+'" onclick="toggleSw(this)"><div class="knob"></div></div></div>'
+  }).join(''):'<div class="row"><div class="m"><div class="sub" style="text-align:center;padding:12px">没有符合条件的应用</div></div></div>';
+  box.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=iconSvg(e.dataset.ic));
+}
+function filter(k){st[k]=!st[k];save();
+  document.getElementById(k==='fSys'?'fSys':'fMain').classList.toggle('on',st[k==='fSys'?'fSys':'fMain']);renderSuper()}
+function toggleSw(el){el.classList.toggle('on');el.classList.toggle('off');st.sw[el.dataset.sw]=el.classList.contains('on');save()}
+function appDetail(n,p){document.getElementById('adName').textContent=n;document.getElementById('adPkg').textContent=p;
+  const g=document.getElementById('adGrant');const on=st.sw['app_'+n]!==undefined?st.sw['app_'+n]:true;
+  g.classList.toggle('on',on);g.classList.toggle('off',!on);g.dataset.sw='app_'+n;go('appdetail')}
+const NS=['继承','全局','独立'];let nsIdx=0;
+function cycleNs(){nsIdx=(nsIdx+1)%3;document.getElementById('adNs').textContent=NS[nsIdx]}
+
+/* 模块 */
+const MODS=[
+ {n:'月虹一键隐藏环境',v:'v1.4.2 · MoonRainbow',exec:2},
+ {n:'GPU 渲染优化',v:'v1.5.1 · RenderX',exec:1},
+ {n:'广告拦截',v:'v2.8.2 · AdStop',exec:3}
+];
+let msort=0;
+function modSort(i){msort=i;['ms0','ms1'].forEach((id,j)=>document.getElementById(id).classList.toggle('on',j===i));renderModule()}
+function renderModule(){
+  const kw=(st.kw.module||'').toLowerCase();
+  let arr=MODS.filter(m=>!kw||m.n.toLowerCase().includes(kw));
+  arr=arr.slice().sort((a,b)=>msort===1?((st.sw['mod_'+b.n]?1:0)-(st.sw['mod_'+a.n]?1:0)):(a.exec-b.exec));
+  const box=document.getElementById('moduleList');
+  box.innerHTML=arr.length?arr.map(m=>{
+    const on=st.sw['mod_'+m.n]!==undefined?st.sw['mod_'+m.n]:true;
+    return '<div class="mod"><div class="ava" onclick="modDetail(\''+m.n+'\',\''+m.v+'\')"><span class="ic" data-ic="module"></span></div>'+
+      '<div class="m" onclick="modDetail(\''+m.n+'\',\''+m.v+'\')"><div class="h">'+m.n+'</div><div class="s">'+m.v+'</div></div>'+
+      '<div class="sw '+(on?'on':'off')+'" data-sw="mod_'+m.n+'" onclick="toggleSw(this)"><div class="knob"></div></div></div>'
+  }).join(''):'<div class="mod"><div class="m"><div class="s" style="text-align:center">没有安装模块</div></div></div>';
+  box.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=iconSvg(e.dataset.ic));
+}
+function modDetail(n,v){document.getElementById('mdName').textContent=n;document.getElementById('mdVer').textContent=v;
+  document.getElementById('mdVer2').textContent=v.split(' ')[0];go('moduledetail')}
+function confirmUninstall(){document.getElementById('mdSheet').classList.toggle('show')}
+function doUninstall(){document.getElementById('mdSheet').classList.remove('show');toast('模块已卸载');go('module')}
+
+/* 仓库 */
+const REPO=[
+ ['月虹一键隐藏环境','v1.4.2',1200,20241120],['游戏性能优化','v3.0.1',2100,20241201],
+ ['GPU 渲染优化','v1.5.1',1340,20241128],['广告拦截','v2.8.2',3200,20241205],['电池优化','v2.1.0',980,20241118],
+ ['应用冻结','v1.2.1',1680,20241129],['通知净化','v1.6.0',1150,20241123],['WIFI 性能优化','v1.8.3',860,20241115],
+ ['内存加速','v1.2.8',640,20241102],['网络延迟优化','v2.2.4',910,20241121]
+];
+let rsort=0;
+function repoSort(i){rsort=i;['rs0','rs1','rs2'].forEach((id,j)=>document.getElementById(id).classList.toggle('on',j===i));renderStore()}
+function renderStore(){
+  const kw=(st.kw.store||'').toLowerCase();
+  let arr=REPO.filter(r=>!kw||r[0].toLowerCase().includes(kw));
+  arr=arr.slice().sort((a,b)=>rsort===1?(b[2]-a[2]):(rsort===2?(b[3]-a[3]):a[0].localeCompare(b[0],'zh')));
+  const box=document.getElementById('storeList');
+  box.innerHTML=arr.length?arr.map((r,i)=>{
+    const got=!!st.sw['got_'+r[0]];
+    return '<div class="mod"><div class="ava" onclick="storeDetail(\''+r[0]+'\',\''+r[1]+'\','+r[2]+')"><span class="ic" data-ic="module"></span></div>'+
+      '<div class="m" onclick="storeDetail(\''+r[0]+'\',\''+r[1]+'\','+r[2]+')"><div class="h">'+r[0]+'</div><div class="s">'+r[1]+' · ★ '+r[2]+'</div></div>'+
+      '<div class="mini '+(got?'ton':'pri')+'" onclick="repoInstall(this,\''+r[0]+'\')">'+(got?'已安装':'安装')+'</div></div>'
+  }).join(''):'<div class="mod"><div class="m"><div class="s" style="text-align:center">暂无模块</div></div></div>';
+  box.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=iconSvg(e.dataset.ic));
+}
+function repoInstall(el,n){
+  if(el.textContent==='已安装'){delete st.sw['got_'+n];save();el.className='mini pri';el.textContent='安装';toast('已卸载');return}
+  toast('开始下载：'+n);el.style.opacity='.6';
+  setTimeout(()=>{st.sw['got_'+n]=true;save();el.className='mini ton';el.textContent='已安装';el.style.opacity='1';toast('安装成功')},1400);
+}
+function storeDetail(n,v,stars){document.getElementById('sdName').textContent=n;document.getElementById('sdSub').textContent=v+' · ★ '+stars;
+  document.getElementById('sdVer').textContent=v;document.getElementById('sdStars').textContent=stars;
+  document.getElementById('sdReadme').textContent=n+' 是一个用于 KernelSU 的功能模块，提供额外的系统增强能力。安装后需要重启设备才能生效。';
+  const b=document.getElementById('sdBtn');const got=!!st.sw['got_'+n];
+  b.textContent=got?'已安装':'安装';b.className='btn'+(got?' grey':'');b.dataset.n=n;go('storedetail')}
+function sdInstall(){const b=document.getElementById('sdBtn'),n=b.dataset.n;
+  if(b.textContent==='已安装'){toast('已安装');return}
+  toast('开始下载：'+n);setTimeout(()=>{st.sw['got_'+n]=true;save();b.textContent='已安装';b.className='btn grey';toast('安装成功');renderStore()},1400)}
+
+/* 安装 */
+let method=0,partIdx=0,urlChoice=0;const PARTS=['boot','init_boot','vendor_boot'];
+function pick(el,i){method=i;document.querySelectorAll('#methodList .radio').forEach(r=>r.classList.remove('on'));
+  el.querySelector('.radio').classList.add('on');
+  if(i===2)urlSheet();else document.getElementById('dlSub').textContent='完整 OTA 镜像或 factory 镜像'}
+function cyclePart(){partIdx=(partIdx+1)%3;document.getElementById('partSub').textContent=PARTS[partIdx]}
+function adv(el){const rows=el.parentElement.querySelectorAll('.advrow');const open=rows[0].style.display==='none';
+  rows.forEach(r=>r.style.display=open?'flex':'none');document.getElementById('advIc').innerHTML=iconSvg(open?'chevron':'expand')}
+function chk(el){el.classList.toggle('on')}
+function urlSheet(){document.getElementById('urlSheet').classList.toggle('show')}
+function chooseUrl(el,i){urlChoice=i;document.querySelectorAll('#urlSheet .opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+function confirmUrl(){urlSheet();const names=['官方 OTA 完整镜像','Factory 镜像','自定义链接'];
+  document.getElementById('dlSub').textContent='已选择：'+names[urlChoice];toast('已选择：'+names[urlChoice])}
+function flash(){
+  document.getElementById('installBody').style.display='none';document.getElementById('nextBtn').style.display='none';
+  document.getElementById('flashView').style.display='flex';
+  const bar=document.getElementById('flashBar'),pct=document.getElementById('flashPct'),t=document.getElementById('flashT'),s=document.getElementById('flashS');
+  let p=0;bar.style.width='0';pct.textContent='0%';t.textContent='刷写中';s.textContent='正在修补并刷入 boot 镜像…';
+  const timer=setInterval(()=>{p+=8;bar.style.width=p+'%';pct.textContent=p+'%';
+    if(p>=100){clearInterval(timer);t.textContent='刷写完成';s.textContent='KernelSU 已安装';
+      setTimeout(()=>{st.installed=true;save();document.getElementById('installBody').style.display='flex';
+        document.getElementById('nextBtn').style.display='flex';document.getElementById('flashView').style.display='none';go('home')},1100)}
+  },110)}
+
+/* 主题 */
+function syncTheme(){['th0','th1','th2'].forEach((id,i)=>document.getElementById(id).classList.toggle('on',i===st.theme));
+  document.getElementById('thPreview').classList.toggle('dark',st.theme===2)}
+function chooseTheme(el,i){st.theme=i;save();syncTheme();toast('已切换到'+['跟随系统','浅色','深色'][i])}
+
+/* 卸载 */
+function uninstAct(k){const s=document.getElementById('unSheet');
+  if(!k){s.classList.remove('show');return}
+  const info={temporary:['临时卸载','临时卸载 KernelSU，下次重启后恢复 KernelSU'],
+    permanent:['永久卸载','完全并永久卸载 KernelSU（Root 权限和所有模块）'],
+    restore:['恢复原厂镜像','恢复原厂镜像（若存在备份），一般在 OTA 前使用']};
+  document.getElementById('unTitle').textContent=info[k][0];document.getElementById('unMsg').textContent=info[k][1];
+  s.dataset.act=k;s.classList.add('show')}
+function doUninst(){const s=document.getElementById('unSheet'),k=s.dataset.act;s.classList.remove('show');
+  if(k==='permanent'){st.installed=false;save();toast('已永久卸载');go('home')}
+  else toast(k==='temporary'?'已临时卸载，重启后恢复':'已恢复原厂镜像')}
+
+/* 授权日志 */
+const LOGS=[['KernelSU','12:04:32','已授权'],['Magisk','11:47:10','已授权'],['LSPosed','10:22:05','已授权'],['系统框架','09:15:48','已拒绝']];
+let logs=LOGS.slice();
+function renderLog(){document.getElementById('logList').innerHTML=logs.length?logs.map(l=>
+  '<div class="row div"><span class="lead"><span class="ic" data-ic="root"></span></span><div class="m"><div class="h">'+l[0]+'</div><div class="sub">'+l[1]+' · '+l[2]+'</div></div></div>').join(''):
+  '<div class="row"><div class="m"><div class="sub" style="text-align:center;padding:12px">暂无授权记录</div></div></div>';
+  document.querySelectorAll('#logList [data-ic]').forEach(e=>e.innerHTML=iconSvg(e.dataset.ic))}
+function clearLog(){logs=[];renderLog();toast('日志已清空')}
+
+/* 初始化 */
+renderStatus();renderSuper();renderModule();renderStore();syncSettings();syncTheme();renderLog();
+document.querySelectorAll('#screen [data-ic]').forEach(e=>{if(!e.innerHTML)e.innerHTML=iconSvg(e.dataset.ic)});
+</script>
+</body>
+</html>
