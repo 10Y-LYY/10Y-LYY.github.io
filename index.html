@@ -42,8 +42,7 @@ section{position:relative}
 /* Nav */
 .nav{position:sticky;top:0;z-index:50;background:rgba(8,9,11,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav-in{height:66px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
-.brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),var(--violet));display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:#06121a;font-weight:800}
+.brand{display:flex;align-items:center;font-weight:650;letter-spacing:-.01em;font-size:16px}
 .nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--sub)}
 .nav-links a{transition:color .2s}
 .nav-links a:hover{color:var(--ink)}
@@ -101,9 +100,10 @@ section{position:relative}
 .pad{padding:clamp(70px,10vw,120px) 0}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px}
 
-/* Spotlight cards */
+/* Spotlight cards — 2×2 四宫格 */
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media(max-width:900px){.cards{grid-template-columns:1fr}}
+@media(max-width:900px){.cards{gap:12px}.card{padding:24px 20px}}
+@media(max-width:520px){.cards{gap:10px}.card{padding:20px 16px}.card .ic{width:36px;height:36px;margin-bottom:16px}.card h3{font-size:17px}.card p{font-size:12.5px;margin:12px 0 14px}}
 .card{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:30px 26px;overflow:hidden;transition:border-color .3s,transform .3s}
 .card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
   background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(24,204,252,.10),transparent 45%)}
@@ -123,12 +123,20 @@ section{position:relative}
 .mb-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
 @media(max-width:820px){.mb-head{grid-template-columns:1fr}}
 .grid-feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:44px}
-@media(max-width:760px){.grid-feat{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:440px){.grid-feat{grid-template-columns:1fr}}
+@media(max-width:760px){.grid-feat{grid-template-columns:repeat(2,1fr)}.grid-feat .feat:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:440px){.grid-feat{grid-template-columns:1fr}.grid-feat .feat:last-child:nth-child(odd){grid-column:auto}}
 .feat{background:var(--panel);padding:26px 22px;min-height:118px}
 .feat .no{font-family:var(--mono);font-size:11px;color:var(--dim)}
 .feat h4{font-size:15px;font-weight:600;margin:10px 0 0}
 .feat p{color:var(--dim);font-size:12.5px;line-height:1.6;margin:8px 0 0}
+
+/* Download CTA (link to sub-page) */
+.dl-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(110deg,var(--panel),#101620);padding:24px 26px;transition:border-color .25s,transform .2s,background .25s}
+.dl-cta:hover{border-color:var(--accent);transform:translateY(-2px);background:linear-gradient(110deg,var(--panel),#0e1b26)}
+.dl-cta h3{font-size:clamp(19px,2.4vw,24px);font-weight:640;letter-spacing:-.02em;margin:9px 0 0}
+.dl-cta p{color:var(--sub);font-size:13px;line-height:1.6;margin:8px 0 0}
+.dl-cta .go{flex:0 0 auto;font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+@media(max-width:520px){.dl-cta{flex-direction:column;align-items:flex-start;gap:14px;padding:20px}}
 
 /* Download block */
 .dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
@@ -227,7 +235,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
 
 <nav class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#top"><span class="logo">10</span> 灵逸云科技</a>
+    <a class="brand" href="#top">灵逸云科技</a>
     <button class="toggle" id="toggle" aria-label="菜单" aria-expanded="false">☰</button>
     <div class="nav-links" id="navlinks">
       <a href="#about">关于</a>
@@ -236,6 +244,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <a href="#kernelsu">KernelSU</a>
       <a href="#team">团队</a>
       <a href="#contact">联系</a>
+      <a href="download.html">下载中心</a>
     </div>
   </div>
 </nav>
@@ -332,7 +341,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <div class="en">Android · micro:bit V2</div>
         <p>把 micro:bit V2 的编程、刷写和调试从电脑搬到手机上。OTG 直连开发板，一个 App 就能控制，源码完全公开。</p>
         <div class="tags"><span class="tag">MIT 开源</span><span class="tag">77 项工具</span><span class="tag">Material 3</span></div>
-        <div class="more"><a href="#mb">查看下载与使用 →</a></div>
+        <div class="more"><a href="download.html#mb">查看下载与使用 →</a></div>
       </article>
       <article class="card reveal">
         <div class="ic" style="color:var(--green)">KS</div>
@@ -340,7 +349,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <div class="en">Xiaomi Vela · Watch</div>
         <p>面向 Xiaomi Vela 手表 / 手环的 KernelSU 管理器，界面全面对齐安卓版 KernelSU Manager。</p>
         <div class="tags"><span class="tag">v3.2.4</span><span class="tag">13 个界面</span><span class="tag">MIT 开源</span></div>
-        <div class="more"><a href="#kernelsu">查看下载与预览 →</a></div>
+        <div class="more"><a href="download.html#kernelsu">查看下载与预览 →</a></div>
       </article>
     </div>
   </div>
@@ -373,47 +382,15 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <div class="feat"><div class="no">08 / SCRIPT</div><h4>指令编排</h4><p>把常用操作排成序列，一次触发多条指令。</p></div>
       <div class="feat"><div class="no">09 / GAME</div><h4>互动小游戏</h4><p>内置小游戏，用手机直接和开发板互动。</p></div>
     </div>
-    <div id="mb-download">
-      <div class="head reveal" style="margin:56px 0 0">
+    <div id="mb-download" class="reveal" style="margin-top:56px">
+      <a href="download.html#mb" class="dl-cta">
         <div>
           <span class="eyebrow">Downloads</span>
-          <h2 class="h2" style="font-size:clamp(24px,3.2vw,34px)">下载灵逸 MB</h2>
+          <h3>下载灵逸 MB</h3>
+          <p>稳定版 / 预览版 / 开发版三个安装包与完整源码，均遵循 MIT 协议。</p>
         </div>
-        <p class="lead" style="margin:0;font-size:14px">三个版本包名不同，可在同一台手机同时安装。约 9.9 MB，源码约 3.1 MB，Android 7.0+。</p>
-      </div>
-      <div class="dl-grid reveal">
-        <div class="dl">
-          <div class="top"><span class="ver rec">稳定版 · v4.2.7</span></div>
-          <h4>正式版本</h4>
-          <p class="desc">与预览版功能对齐的正式版本，日常使用首选。包名 com.lingyi.mbos，versionCode 53。</p>
-          <p class="pkg">lingyi-mbos-os-debug.apk</p>
-          <div class="dl-btns">
-            <a class="btn btn-sm-primary" href="downloads/lingyi/lingyi-mbos-os-debug.apk" download>下载 APK</a>
-            <a class="btn btn-sm-ghost" href="downloads/lingyi/lingyi-mbos-os-source-stable.apk" download>下载源码</a>
-          </div>
-        </div>
-        <div class="dl">
-          <div class="top"><span class="ver">预览版 · v4.2.62</span></div>
-          <h4>尝鲜通道</h4>
-          <p class="desc">抢先体验新功能，已自带开发者模式；全新 Voyage 界面与开屏动效仅在预览版上线。包名 com.lingyi.mbos.preview。</p>
-          <p class="pkg">lingyi-mbos-os-beta.apk</p>
-          <div class="dl-btns">
-            <a class="btn btn-sm-primary" href="downloads/lingyi/lingyi-mbos-os-beta.apk" download>下载 APK</a>
-            <a class="btn btn-sm-ghost" href="downloads/lingyi/lingyi-mbos-os-source-beta.apk" download>下载源码</a>
-          </div>
-        </div>
-        <div class="dl">
-          <div class="top"><span class="ver">开发版 · v4.2.7-dev</span></div>
-          <h4>调试版本</h4>
-          <p class="desc">含组件检视悬浮窗、本地 HTTP 接口与对外开发者接口。包名 com.lingyi.mbos.dev，仅供调试。</p>
-          <p class="pkg">lingyi-mbos-os-dev.apk</p>
-          <div class="dl-btns">
-            <a class="btn btn-sm-primary" href="downloads/lingyi/lingyi-mbos-os-dev.apk" download>下载 APK</a>
-            <a class="btn btn-sm-ghost" href="downloads/lingyi/lingyi-mbos-os-source-dev.apk" download>下载源码</a>
-          </div>
-        </div>
-      </div>
-      <p class="reveal" style="color:var(--dim);font-size:12.5px;line-height:1.75;margin:20px 0 0">三版本共用同一份源码，差异仅在 flavor 配置，均遵循 MIT 协议。用第三方安装器提示「未知错误」时，改用系统文件管理直接点开 APK 安装即可。更多说明见 <a href="dev-docs.html" style="color:var(--accent)">开发者文档 →</a></p>
+        <span class="go">进入下载中心 →</span>
+      </a>
     </div>
   </div>
 </section>
@@ -437,26 +414,14 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       </div>
     </div>
 
-    <div class="ks-dl reveal">
-      <div class="ks-card">
-        <div class="ic"><img src="assets/kernelsu-logo.png" alt="KernelSU"></div>
-        <div>
-          <h4>手表安装包 · RPK</h4>
-          <p class="desc">小米手环 10 Pro（336×480 / Vela 5.0）完全适配版，包含全部 13 个界面与完整交互。已装旧版请先卸载再安装。</p>
-          <p class="pkg">com.kernelsu.watch.release.3.2.4.rpk · 330 KB</p>
-          <a class="btn btn-sm-primary" style="background:#1f9d57;color:#fff" href="downloads/com.kernelsu.watch.release.3.2.4.rpk" download>下载安装包</a>
-        </div>
+    <a href="download.html#kernelsu" class="dl-cta reveal" style="margin-top:36px">
+      <div>
+        <span class="eyebrow" style="color:var(--green)">Downloads</span>
+        <h3>下载 KernelSU Watch</h3>
+        <p>手表安装包 RPK 与完整源码 ZIP，v3.2.4，Xiaomi Vela，MIT 开源。</p>
       </div>
-      <div class="ks-card">
-        <div class="ic"><img src="assets/kernelsu-logo.png" alt="KernelSU"></div>
-        <div>
-          <h4>完整源码 · ZIP</h4>
-          <p class="desc">含 13 个 .ux 页面、manifest、图标资源与界面预览页，可自行构建。</p>
-          <p class="pkg">kernelsu-watch-source.zip · 328 KB</p>
-          <a class="btn btn-sm-ghost" href="downloads/kernelsu-watch-source.zip" download>下载源码</a>
-        </div>
-      </div>
-    </div>
+      <span class="go">进入下载中心 →</span>
+    </a>
 
     <div class="ks-stats reveal">
       <div class="ks-stat"><div class="n">13</div><div class="t">完整页面</div><div class="d">7 主界面 + 6 子页</div></div>
@@ -478,7 +443,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
     <div class="steps reveal">
       <h4>安装说明</h4>
       <ol>
-        <li>下载上方 <code>release.rpk</code> 安装包。</li>
+        <li>到<a href="download.html#kernelsu" style="color:var(--accent)">下载中心</a>获取 <code>release.rpk</code> 安装包。</li>
         <li>通过小米 AIoT-IDE 或将安装包推送到设备完成安装。</li>
         <li>若设备已安装旧版本，请先卸载后再安装，避免缓存影响。</li>
         <li>安装完成即可在手表应用列表打开 KernelSU。</li>
@@ -530,8 +495,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
     <div class="foot-links">
       <a href="https://github.com/10Y-LYY" target="_blank" rel="noopener">GitHub</a>
       <a href="dev-docs.html">开发者文档</a>
-      <a href="#mb">灵逸 MB 下载</a>
-      <a href="#kernelsu">KernelSU 下载</a>
+      <a href="download.html">下载中心</a>
     </div>
     <div>© 2024–2026 10Y·灵逸云科技</div>
   </div>
