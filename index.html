@@ -198,6 +198,23 @@ code{font-family:var(--mono);background:#ffffff0a;padding:2px 6px;border-radius:
 .badge{font-family:var(--mono);font-size:11px;color:var(--sub);border:1px solid var(--line-2);border-radius:20px;padding:5px 12px}
 .badge.g{color:#9fe8bd;border-color:rgba(61,220,132,.4)}
 
+/* New product featured card (5th, keeps the four-grid intact) */
+.card.feature{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(20px,4vw,48px);align-items:center;border-color:var(--line-2);background:linear-gradient(110deg,var(--panel),#0e1620)}
+.card.feature .f-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card.feature .new{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#041019;background:var(--accent);border-radius:5px;padding:3px 8px;font-weight:700}
+.card.feature .side{color:var(--sub);font-size:13.5px;line-height:1.7}
+.card.feature .side b{color:var(--ink);font-weight:600}
+.card.feature .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.card.feature .mini div{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.card.feature .mini b{display:block;color:var(--accent);font-size:14px;margin-bottom:3px}
+@media(max-width:640px){.card.feature{grid-template-columns:1fr;gap:16px}}
+
+/* SDK section */
+.sdk-head{display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(30px,5vw,60px);align-items:center}
+@media(max-width:900px){.sdk-head{grid-template-columns:1fr}}
+.sdk-code .console .body{font-size:11.5px;line-height:1.85;overflow-x:auto}
+.sdk-code .console .ttl{color:var(--accent)}
+
 /* About / list */
 .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,80px)}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr}}
@@ -241,6 +258,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <a href="#about">关于</a>
       <a href="#products">产品</a>
       <a href="#mb">灵逸 MB</a>
+      <a href="#mblink">MB-Link</a>
       <a href="#kernelsu">KernelSU</a>
       <a href="#team">团队</a>
       <a href="#contact">联系</a>
@@ -286,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
 <div class="wrap"><div class="stats">
   <div class="stat"><div class="v">2024</div><div class="k">成立年份</div></div>
   <div class="stat"><div class="v">17<span style="font-size:.6em">+</span></div><div class="k">团队成员</div></div>
-  <div class="stat"><div class="v">4</div><div class="k">在维护的产品</div></div>
+  <div class="stat"><div class="v">5</div><div class="k">在维护的产品</div></div>
   <div class="stat"><div class="v">MIT</div><div class="k">开源协议</div></div>
 </div></div>
 
@@ -316,7 +334,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <span class="eyebrow reveal">Products</span>
         <h2 class="h2 reveal">我们的产品</h2>
       </div>
-      <p class="lead reveal" style="margin:0">四条产品线，从系统、硬件到手机和手表上的开源工具。</p>
+      <p class="lead reveal" style="margin:0">四条产品线，外加一个给开发者用的 SDK——从系统、硬件到手机和手表上的开源工具。</p>
     </div>
     <div class="cards">
       <article class="card reveal">
@@ -350,6 +368,25 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <p>面向 Xiaomi Vela 手表 / 手环的 KernelSU 管理器，界面全面对齐安卓版 KernelSU Manager。</p>
         <div class="tags"><span class="tag">v3.2.4</span><span class="tag">13 个界面</span><span class="tag">MIT 开源</span></div>
         <div class="more"><a href="download.html#kernelsu">查看下载与预览 →</a></div>
+      </article>
+      <article class="card feature reveal">
+        <div>
+          <div class="ic" style="color:#7ad9ff">LK</div>
+          <div class="f-title"><h3>MB-Link SDK</h3><span class="new">NEW · v1.0.0</span></div>
+          <div class="en">Android SDK · micro:bit V2 · BLE</div>
+          <p>从灵逸 MB 抽离出的独立接入 SDK。一个依赖、几行代码，让你的 Android App 连上 micro:bit V2——配对直连、MTU 重组、指令协议都封装好了。</p>
+          <div class="tags"><span class="tag">MIT 开源</span><span class="tag">Kotlin 100%</span><span class="tag">Android 7.0+</span></div>
+          <div class="more"><a href="#mblink">看接入方式 →</a></div>
+        </div>
+        <div class="side">
+          <b>把主 App 里经过真机验证的连接策略，开放给第三方开发者。</b>
+          <div class="mini">
+            <div><b>5 min</b>快速接入</div>
+            <div><b>1 个依赖</b>即可集成</div>
+            <div><b>3 种方式</b>源码 / AAR / Maven</div>
+            <div><b>0 重型库</b>仅依赖 androidx</div>
+          </div>
+        </div>
       </article>
     </div>
   </div>
@@ -392,6 +429,79 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <span class="go">进入下载中心 →</span>
       </a>
     </div>
+  </div>
+</section>
+
+<section class="feature-sec pad" id="mblink" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sdk-head">
+      <div>
+        <span class="eyebrow reveal">MB-Link SDK / Open Source</span>
+        <h2 class="h2 reveal">给你的 App<br>接上一块 micro:bit</h2>
+        <p class="lead reveal" style="margin-top:22px">MB-Link 是从灵逸 MB 里抽离出来的独立 SDK。主 App 里经过真机验证的 BLE 连接策略——配对设备直连、MTU 重组、PIN 配对回退、Binder 线程兜底——全部保留，第三方 App 不用再重复踩坑。</p>
+        <div class="badges reveal">
+          <span class="badge g">v1.0.0</span>
+          <span class="badge">Kotlin 100%</span>
+          <span class="badge">minSdk 24</span>
+          <span class="badge">MIT</span>
+        </div>
+        <div class="reveal" style="margin-top:26px;display:flex;flex-wrap:wrap;gap:12px">
+          <a class="btn btn-primary" href="download.html#mblink">下载 SDK <span>→</span></a>
+          <a class="btn btn-ghost" href="https://github.com/10Y-LYY/MB-Link-SDK" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+      <div class="sdk-code reveal">
+        <div class="console">
+          <div class="bars">
+            <span class="dot" style="background:#ff5f57"></span>
+            <span class="dot" style="background:#febc2e"></span>
+            <span class="dot" style="background:#28c840"></span>
+            <span class="ttl">MainActivity.kt · 完整接入示例</span>
+          </div>
+          <div class="body">
+            <div class="ln"><span class="n">1</span><span><span class="c-kw">val</span> cb = <span class="c-kw">object</span> : <span class="c-fn">MBLink.Callback</span> {</span></div>
+            <div class="ln"><span class="n">2</span><span>&nbsp;&nbsp;<span class="c-kw">override fun</span> <span class="c-fn">onState</span>(s: ConnState) { … }</span></div>
+            <div class="ln"><span class="n">3</span><span>&nbsp;&nbsp;<span class="c-kw">override fun</span> <span class="c-fn">onData</span>(d: String) {</span></div>
+            <div class="ln"><span class="n">4</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-kw">val</span> s = <span class="c-fn">MBLink.parseRead</span>(d)</span></div>
+            <div class="ln"><span class="n">5</span><span>&nbsp;&nbsp;}</span></div>
+            <div class="ln"><span class="n">6</span><span>}</span></div>
+            <div class="ln"><span class="n">7</span><span>&nbsp;</span></div>
+            <div class="ln"><span class="n">8</span><span><span class="c-fn">MBLink.connect</span>(<span class="c-kw">this</span>, cb)&nbsp;&nbsp;<span class="c-cm">// 连接开发板</span></span></div>
+            <div class="ln"><span class="n">9</span><span><span class="c-fn">MBLink.scroll</span>(<span class="c-st">"Hello"</span>)&nbsp;&nbsp;<span class="c-cm">// 发指令</span></span></div>
+            <div class="ln"><span class="n">10</span><span><span class="c-fn">MBLink.disconnect</span>()&nbsp;&nbsp;<span class="c-cm">// 断开</span></span></div>
+          </div>
+        </div>
+        <p style="color:var(--dim);font-size:12px;margin:12px 2px 0;line-height:1.6">回调已切到主线程，可直接更新 UI。完整示例见仓库 <code>sample/</code>。</p>
+      </div>
+    </div>
+
+    <div class="grid-feat reveal">
+      <div class="feat"><div class="no">01 / CONNECT</div><h4>配对设备直连</h4><p>优先连接系统已配对设备，扫描无果自动回退。</p></div>
+      <div class="feat"><div class="no">02 / MTU</div><h4>长响应重组</h4><p>内置行缓冲 + 247 大 MTU，INFO / READ 不再半行。</p></div>
+      <div class="feat"><div class="no">03 / PAIR</div><h4>PIN 配对回退</h4><p>需要加密时自动发起系统配对，完成后重连服务。</p></div>
+      <div class="feat"><div class="no">04 / THREAD</div><h4>主线程回调</h4><p>全链路 runCatching 兜底，回调切主线程，不闪退。</p></div>
+      <div class="feat"><div class="no">05 / COMMAND</div><h4>指令生成器</h4><p>scroll / show / tone / read 等便捷方法与 Commands。</p></div>
+      <div class="feat"><div class="no">06 / PARSE</div><h4>数据解析器</h4><p>parseInfo / parseRead / parseMouse 转成结构化数据。</p></div>
+    </div>
+
+    <div class="steps reveal">
+      <h4>三种集成方式</h4>
+      <ol>
+        <li><b>源码 module（推荐）</b>：把仓库 <code>mblink/</code> 拷进工程，<code>include(":mblink")</code> 后加依赖。</li>
+        <li><b>本地 Maven AAR</b>：执行 <code>publishReleasePublicationToMavenLocal</code>，再依赖 <code>com.lingyi:mblink:1.0.0</code>。</li>
+        <li><b>直接用编译好的 AAR</b>：从<a href="download.html#mblink" style="color:var(--accent)">下载中心</a>取 <code>mblink-release.aar</code>，放进 <code>libs/</code>。</li>
+      </ol>
+      <p style="color:var(--dim);font-size:12.5px;line-height:1.7;margin:16px 0 0">micro:bit 需先刷入配套 MB-OS 助手固件（<code>firmware/main.py</code>），用 <code>MBLink.info()</code> 收到 <code>INFO:...</code> 即表示就绪。指令协议基于 Nordic UART 服务，逐行文本通信。</p>
+    </div>
+
+    <a href="download.html#mblink" class="dl-cta reveal" style="margin-top:36px">
+      <div>
+        <span class="eyebrow" style="color:#7ad9ff">Downloads · v1.0.0</span>
+        <h3>下载 MB-Link SDK</h3>
+        <p>完整源码 ZIP、编译好的 AAR，以及可直接运行的示例 App。</p>
+      </div>
+      <span class="go">进入下载中心 →</span>
+    </a>
   </div>
 </section>
 
