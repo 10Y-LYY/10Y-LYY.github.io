@@ -4,7 +4,7 @@
   "versionCode": 3,
   "versionName": "1.2.0",
   "updateMessage": "v1.2：移除收款码，付费入口直达爱发电；新增检查中心（联网校验激活码 + 检查更新）。",
-  "downloadUrl": "https://10y-lyy.link/downloads/worldunity.apk",
+  "downloadUrl": "https://a40d05d1e06551914.app.workbuddy.host/worldunity.apk?sharecode=XYZLXUNZPO",
   "buyUrl": "https://ifdian.net/order/create?product_type=1&plan_id=74c00258f23f11f1936752540083324c&sku=%5B%7B%22sku_id%22%3A%2274c40f60f23f11f1bd3652540083324c%22,%22count%22%3A1%7D%5D&viokrz_ex=0",
   "note": "进阶版激活码，爱发电购买后获得。每个码一次性有效（本地记录）。",
   "codes": [
@@ -108,5 +108,6 @@
     "WU-2BAM-4P4K",
     "WU-PZF3-ATN3",
     "WU-QKQU-EA75"
-  ]
+  ],
+  "configUrl": "https://10Y-LYY.github.io/worldunity.json"
 }
