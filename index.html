@@ -10,12 +10,12 @@
 :root{
   --bg:#08090b; --panel:#0e1013; --panel-2:#12151a; --line:#1e2229; --line-2:#2a2f38;
   --ink:#f2f4f7; --sub:#9ba3ae; --dim:#6b727d; --accent:#18CCFC; --violet:#6344F5; --plum:#AE48FF;
-  --green:#3ddc84; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --green:#3ddc84; --mono:"JetBrains Mono","Geist Mono","SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","MiSans","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--bg);color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;font-variant-numeric:tabular-nums lining-nums}
 a{color:inherit;text-decoration:none}
 img{max-width:100%}
 ::selection{background:rgba(24,204,252,.28);color:#fff}
@@ -65,14 +65,14 @@ section{position:relative}
 .hero h1 .g{background:linear-gradient(100deg,var(--accent),#7ad9ff 40%,var(--plum));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{margin-top:24px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .25s,border-color .2s,background .2s;position:relative;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,border-color .2s,background .2s;position:relative;overflow:hidden}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),#3aa8ff);color:#041019;box-shadow:0 8px 30px -8px rgba(24,204,252,.5)}
-.btn-primary:hover{box-shadow:0 12px 40px -8px rgba(24,204,252,.7)}
+.btn-primary{background:var(--accent);color:#041019}
+.btn-primary:hover{background:#5ad6ff}
 .btn-ghost{border:1px solid var(--line-2);color:var(--ink);background:#ffffff06}
 .btn-ghost:hover{border-color:#4b525d;background:#ffffff0e}
 
-.console{position:relative;border:1px solid var(--line-2);border-radius:16px;background:linear-gradient(180deg,#101318,#0b0d11);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px #ffffff05 inset;overflow:hidden}
+.console{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
 .console .bars{display:flex;align-items:center;gap:7px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .console .dot{width:11px;height:11px;border-radius:50%}
 .console .ttl{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:6px}
@@ -82,10 +82,10 @@ section{position:relative}
 .c-kw{color:#c792ea}.c-fn{color:#82aaff}.c-st{color:#c3e88d}.c-num{color:#f78c6c}.c-cm{color:#5b6270}
 .matrix{display:grid;grid-template-columns:repeat(5,5px);gap:4px;margin:16px 0 4px 32px}
 .matrix i{width:5px;height:5px;border-radius:1px;background:#1c2129;display:block}
-.matrix i.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.matrix i.on{background:var(--accent)}
 .status{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--sub)}
 .status .live{display:inline-flex;align-items:center;gap:7px;color:#7fe0a8}
-.status .live b{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation:pulse 2s infinite}
+.status .live b{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .scan{position:absolute;left:0;right:0;height:70px;top:-70px;background:linear-gradient(180deg,transparent,rgba(24,204,252,.07),transparent);pointer-events:none;animation:scan 6s linear infinite}
 @keyframes scan{0%{top:-70px}100%{top:100%}}
@@ -93,7 +93,7 @@ section{position:relative}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .stat{padding:28px 22px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:0}
-.stat .v{font-size:clamp(26px,3.5vw,38px);font-weight:680;letter-spacing:-.03em;font-family:var(--mono)}
+.stat .v{font-size:clamp(26px,3.5vw,38px);font-weight:600;letter-spacing:-.02em;font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums}
 .stat .k{color:var(--dim);font-size:13px;margin-top:6px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
@@ -199,7 +199,7 @@ code{font-family:var(--mono);background:#ffffff0a;padding:2px 6px;border-radius:
 .badge.g{color:#9fe8bd;border-color:rgba(61,220,132,.4)}
 
 /* New product featured card (5th, keeps the four-grid intact) */
-.card.feature{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(20px,4vw,48px);align-items:center;border-color:var(--line-2);background:linear-gradient(110deg,var(--panel),#0e1620)}
+.card.feature{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(20px,4vw,48px);align-items:center;border-color:var(--line-2);background:var(--panel)}
 .card.feature .f-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .card.feature .new{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#041019;background:var(--accent);border-radius:5px;padding:3px 8px;font-weight:700}
 .card.feature .side{color:var(--sub);font-size:13.5px;line-height:1.7}
@@ -226,7 +226,7 @@ code{font-family:var(--mono);background:#ffffff0a;padding:2px 6px;border-radius:
 .btn-yellow:hover{background:#ffd766}
 .btn-ifdian{border:1px solid rgba(255,201,60,.5);color:#ffcf5c;background:rgba(255,201,60,.06)}
 .btn-ifdian:hover{border-color:#ffc93c;background:rgba(255,201,60,.14)}
-.game-visual{border:1px solid var(--line-2);border-radius:16px;background:linear-gradient(180deg,#101318,#0b0d11);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px #ffffff05 inset;overflow:hidden}
+.game-visual{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
 .game-visual .bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line)}
 .game-visual .bar .dot{width:11px;height:11px;border-radius:50%}
 .game-visual .bar .ttl{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:6px}
@@ -237,7 +237,7 @@ code{font-family:var(--mono);background:#ffffff0a;padding:2px 6px;border-radius:
 .pixel-map i.land{background:#3f8f5a}
 .pixel-map i.snow{background:#c9d6e0}
 .pixel-map i.sand{background:#b8a05e}
-.pixel-map i.own{background:#ffc93c;box-shadow:0 0 5px rgba(255,201,60,.7)}
+.pixel-map i.own{background:#ffc93c}
 .game-hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-family:var(--mono);font-size:11px}
 .game-hud span{color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
 .game-hud b{color:#ffc93c;font-weight:700}
@@ -431,7 +431,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       </article>
       <article class="card feature reveal">
         <div>
-          <div class="ic" style="color:#ffc93c">🌍</div>
+          <div class="ic" style="color:#ffc93c;font-family:var(--mono)">WU</div>
           <div class="f-title"><h3>世界统一</h3><span class="new" style="background:#ffc93c">NEW · v1.3.0</span></div>
           <div class="en">Pixel · Geography Strategy</div>
           <p>一款纯像素风的地理策略游戏。基于 2D 世界地图建国、征兵、进攻，在统一世界的过程中顺便把地理记下来。单机离线，免费玩。</p>
