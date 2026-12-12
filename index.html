@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <title>10Y · 灵逸云科技 · 软件与硬件</title>
-<meta name="description" content="10Y·灵逸云科技，郑州的技术团队。做 10Y OS、HY 硬件平台，以及开源的灵逸 MB 与 KernelSU Watch。">
+<meta name="description" content="10Y·灵逸云科技，郑州的技术团队。做 10Y OS、HY 硬件平台、开源的灵逸 MB 与 KernelSU Watch，还有像素风地理策略游戏世界统一。">
 <style>
 :root{
   --bg:#08090b; --panel:#0e1013; --panel-2:#12151a; --line:#1e2229; --line-2:#2a2f38;
@@ -215,6 +215,46 @@ code{font-family:var(--mono);background:#ffffff0a;padding:2px 6px;border-radius:
 .sdk-code .console .body{font-size:11.5px;line-height:1.85;overflow-x:auto}
 .sdk-code .console .ttl{color:var(--accent)}
 
+/* Game section */
+.game-sec{background:linear-gradient(180deg,#0a0c0f,#08090b)}
+.game-head{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(30px,5vw,60px);align-items:center}
+@media(max-width:900px){.game-head{grid-template-columns:1fr}}
+.game-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.game-badges .gb{font-family:var(--mono);font-size:11px;color:#f0cf72;border:1px solid rgba(255,201,60,.28);border-radius:20px;padding:5px 12px;background:rgba(255,201,60,.05)}
+.game-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn-yellow{background:#ffc93c;color:#1a1305}
+.btn-yellow:hover{background:#ffd766}
+.btn-ifdian{border:1px solid rgba(255,201,60,.5);color:#ffcf5c;background:rgba(255,201,60,.06)}
+.btn-ifdian:hover{border-color:#ffc93c;background:rgba(255,201,60,.14)}
+.game-visual{border:1px solid var(--line-2);border-radius:16px;background:linear-gradient(180deg,#101318,#0b0d11);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px #ffffff05 inset;overflow:hidden}
+.game-visual .bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.game-visual .bar .dot{width:11px;height:11px;border-radius:50%}
+.game-visual .bar .ttl{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:6px}
+.game-visual .stage{padding:18px 16px 14px}
+.pixel-map{display:grid;grid-template-columns:repeat(28,1fr);gap:2px;aspect-ratio:28/13;background:#0c1430;border:1px solid #1c2747;border-radius:6px;padding:6px;overflow:hidden}
+.pixel-map i{display:block;border-radius:1px}
+.pixel-map i.sea{background:#122043}
+.pixel-map i.land{background:#3f8f5a}
+.pixel-map i.snow{background:#c9d6e0}
+.pixel-map i.sand{background:#b8a05e}
+.pixel-map i.own{background:#ffc93c;box-shadow:0 0 5px rgba(255,201,60,.7)}
+.game-hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-family:var(--mono);font-size:11px}
+.game-hud span{color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.game-hud b{color:#ffc93c;font-weight:700}
+
+/* Version compare table */
+.compare{width:100%;border-collapse:collapse;margin-top:44px;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.compare th,.compare td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.compare thead th{background:var(--panel-2);color:var(--sub);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.compare thead th:nth-child(2),.compare thead th:nth-child(3){text-align:center}
+.compare tbody tr:last-child td{border-bottom:0}
+.compare tbody tr:nth-child(even){background:#ffffff04}
+.compare td:nth-child(2),.compare td:nth-child(3){text-align:center}
+.compare .yes{color:var(--green);font-weight:700}
+.compare .no{color:#4d545f}
+.compare .pro{color:#ffc93c}
+@media(max-width:560px){.compare th,.compare td{padding:11px 10px;font-size:12px}}
+
 /* About / list */
 .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,80px)}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr}}
@@ -260,6 +300,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <a href="#mb">灵逸 MB</a>
       <a href="#mblink">MB-Link</a>
       <a href="#kernelsu">KernelSU</a>
+      <a href="#game">世界统一</a>
       <a href="#team">团队</a>
       <a href="#contact">联系</a>
       <a href="download.html">下载中心</a>
@@ -304,7 +345,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
 <div class="wrap"><div class="stats">
   <div class="stat"><div class="v">2024</div><div class="k">成立年份</div></div>
   <div class="stat"><div class="v">17<span style="font-size:.6em">+</span></div><div class="k">团队成员</div></div>
-  <div class="stat"><div class="v">5</div><div class="k">在维护的产品</div></div>
+  <div class="stat"><div class="v">6</div><div class="k">在维护的产品</div></div>
   <div class="stat"><div class="v">MIT</div><div class="k">开源协议</div></div>
 </div></div>
 
@@ -334,7 +375,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         <span class="eyebrow reveal">Products</span>
         <h2 class="h2 reveal">我们的产品</h2>
       </div>
-      <p class="lead reveal" style="margin:0">四条产品线，外加一个给开发者用的 SDK。从系统、硬件到手机和手表，做的都是开源工具。</p>
+      <p class="lead reveal" style="margin:0">四条产品线，一个给开发者用的 SDK，还有一款像素风游戏。从系统、硬件到手机、手表和游戏，做的东西都能上手玩。</p>
     </div>
     <div class="cards">
       <article class="card reveal">
@@ -385,6 +426,25 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
             <div><b>1 个依赖</b>即可集成</div>
             <div><b>3 种方式</b>源码 / AAR / Maven</div>
             <div><b>0 重型库</b>仅依赖 androidx</div>
+          </div>
+        </div>
+      </article>
+      <article class="card feature reveal">
+        <div>
+          <div class="ic" style="color:#ffc93c">🌍</div>
+          <div class="f-title"><h3>世界统一</h3><span class="new" style="background:#ffc93c">NEW · v1.3.0</span></div>
+          <div class="en">Pixel · Geography Strategy</div>
+          <p>一款纯像素风的地理策略游戏。基于 2D 世界地图建国、征兵、进攻，在统一世界的过程中顺便把地理记下来。单机离线，免费玩。</p>
+          <div class="tags"><span class="tag">免费游玩</span><span class="tag">单机离线</span><span class="tag">Android 5.0+</span></div>
+          <div class="more"><a href="#game">看玩法与下载 →</a></div>
+        </div>
+        <div class="side">
+          <b>17 个国家地区、9 步图文教程、攻击箭头动画。占领领土时还会触发地理问答，答对给金币和声誉。</b>
+          <div class="mini">
+            <div><b>50 KB</b>安装包</div>
+            <div><b>17 个</b>国家地区</div>
+            <div><b>9 步</b>图文教程</div>
+            <div><b>进阶版</b>激活码解锁</div>
           </div>
         </div>
       </article>
@@ -562,6 +622,95 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   </div>
 </section>
 
+<section class="feature-sec game-sec pad" id="game" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="game-head">
+      <div>
+        <span class="eyebrow reveal" style="color:#ffc93c">World Unity / Game</span>
+        <h2 class="h2 reveal">世界统一，<br>边打仗边学地理</h2>
+        <p class="lead reveal" style="margin-top:22px">一款基于 2D 世界地图的地理策略游戏。创建自己的国家，征兵、结盟、进攻，把陆地一块块打下来，最后统一全世界。地图用的是真实世界版图，玩着玩着，大洲大洋和山川河流也就记住了。</p>
+        <div class="game-badges reveal">
+          <span class="gb">单机离线 · 免费游玩</span>
+          <span class="gb">纯像素风 · 无渐变</span>
+          <span class="gb">图文教程 + 攻击动画</span>
+          <span class="gb">Android 5.0+</span>
+        </div>
+        <div class="game-btns reveal">
+          <a class="btn btn-yellow" href="downloads/worldunity.apk" download>下载 APK <span>↓</span></a>
+          <a class="btn btn-ifdian" href="https://ifdian.net/order/create?product_type=1&amp;plan_id=74c00258f23f11f1936752540083324c&amp;sku=%5B%7B%22sku_id%22%3A%2274c40f60f23f11f1bd3652540083324c%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" target="_blank" rel="noopener">购买激活码 ↗</a>
+        </div>
+      </div>
+      <div class="game-visual reveal">
+        <div class="bar">
+          <span class="dot" style="background:#ff5f57"></span>
+          <span class="dot" style="background:#febc2e"></span>
+          <span class="dot" style="background:#28c840"></span>
+          <span class="ttl">世界统一 · 现代模式 · 世界地图</span>
+        </div>
+        <div class="stage">
+          <div class="pixel-map" id="pixelMap"></div>
+          <div class="game-hud">
+            <span>金币 <b>240</b></span>
+            <span>部队 <b>18</b></span>
+            <span>声誉 <b>76</b></span>
+            <span>领土 <b>17 / 17</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-feat reveal">
+      <div class="feat"><div class="no">01 / MAP</div><h4>2D 像素世界地图</h4><p>真实世界版图，17 个国家地区。现代模式照着现实地理，自定义模式自己圈地建国。</p></div>
+      <div class="feat"><div class="no">02 / ATTACK</div><h4>攻击箭头动画</h4><p>进攻时有像素箭头飞行和爆炸粒子特效，胜利飘字反馈也更爽快。</p></div>
+      <div class="feat"><div class="no">03 / TUTORIAL</div><h4>图文并茂教程</h4><p>内置 9 步像素插画，从选国家、征兵、进攻到胜利条件，手把手带你上手。</p></div>
+      <div class="feat"><div class="no">04 / GEO</div><h4>地理科普融合</h4><p>占领领土时触发地理问答，世界之最、大洲大洋、山川河流，答对给金币和声誉。</p></div>
+      <div class="feat"><div class="no">05 / TERRAIN</div><h4>地形与气候</h4><p>平原、森林、高山、雪原、沙漠各有差异，高山雪原带防御加成，考验战术。</p></div>
+      <div class="feat"><div class="no">06 / SAVE</div><h4>本地存档</h4><p>随时保存进度，下次接着打。纯单机离线运行，不耗流量也不收集隐私。</p></div>
+    </div>
+
+    <h3 class="reveal" style="font-size:clamp(20px,2.6vw,26px);font-weight:640;letter-spacing:-.02em;margin:56px 0 0">免费版和进阶版</h3>
+    <p class="reveal" style="color:var(--sub);font-size:14px;line-height:1.7;margin:10px 0 0;max-width:640px">两个版本相互独立、功能互补，免费用户不受版本更新影响。进阶版在免费版上迭代，补上高真实度的战争系统。</p>
+    <table class="compare reveal">
+      <thead>
+        <tr><th>功能</th><th>免费版</th><th>进阶版 · 激活码</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>纯像素地图 / 单机模式 / 图文教程</td><td class="yes">●</td><td class="yes">●</td></tr>
+        <tr><td>现代模式 / 自定义模式</td><td class="yes">●</td><td class="yes">●</td></tr>
+        <tr><td>地理科普问答 / 攻击动画</td><td class="yes">●</td><td class="yes">●</td></tr>
+        <tr><td>多时代历史世界版图</td><td class="no">—</td><td class="pro">●</td></tr>
+        <tr><td>海战 · 舰船沉没损毁机制</td><td class="no">—</td><td class="pro">●</td></tr>
+        <tr><td>雪原冻伤 / 高山作战难度</td><td class="no">—</td><td class="pro">●</td></tr>
+        <tr><td>空战高度风险机制</td><td class="no">—</td><td class="pro">●</td></tr>
+        <tr><td>全球跨国贸易系统</td><td class="no">—</td><td class="pro">●</td></tr>
+        <tr><td>国家分裂 / 世界名誉体系</td><td class="no">—</td><td class="pro">●</td></tr>
+      </tbody>
+    </table>
+
+    <div class="steps reveal" style="border-color:rgba(255,201,60,.25)">
+      <h4 style="color:#ffc93c">进阶版解锁完整征服体验</h4>
+      <ol>
+        <li><b>多时代历史版图</b>，冷战、二战、工业革命、古典时代多套地图。</li>
+        <li><b>高真实度海战</b>，建造舰队，舰船会沉没损毁，控制海上要道。</li>
+        <li><b>地形气候战争</b>，雪原冻伤减员，高山作战难度大幅上升。</li>
+        <li><b>空战高度风险</b>，飞得越高威力越大，战机也越容易损毁。</li>
+        <li><b>全球跨国贸易</b>，和他国贸易赚金币，提升国家世界名誉。</li>
+      </ol>
+      <p style="color:var(--dim);font-size:12.5px;line-height:1.7;margin:16px 0 0">购买后会拿到一枚 <code>WU-XXXX-XXXX</code> 格式的激活码，在游戏里的「进阶版 → 已有激活码」输入就能永久解锁，一次性有效。免费版不受影响，可以继续单独玩。</p>
+      <div class="steps-reveal" style="margin-top:16px">
+        <ol style="padding-left:22px;margin:0">
+          <li style="margin-bottom:8px;font-size:13px;color:var(--sub);line-height:1.6">点下方的购买按钮，在爱发电页面完成支付。</li>
+          <li style="margin-bottom:8px;font-size:13px;color:var(--sub);line-height:1.6">拿到一枚 <code>WU-XXXX-XXXX</code> 激活码。</li>
+          <li style="margin-bottom:8px;font-size:13px;color:var(--sub);line-height:1.6">下载游戏，在进阶版页面输入激活码解锁。</li>
+        </ol>
+      </div>
+      <div class="game-btns" style="margin-top:20px">
+        <a class="btn btn-ifdian" href="https://ifdian.net/order/create?product_type=1&amp;plan_id=74c00258f23f11f1936752540083324c&amp;sku=%5B%7B%22sku_id%22%3A%2274c40f60f23f11f1bd3652540083324c%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" target="_blank" rel="noopener">前往爱发电购买激活码 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="pad" id="team" style="border-top:1px solid var(--line)">
   <div class="wrap">
     <div class="head">
@@ -606,6 +755,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <a href="https://github.com/10Y-LYY" target="_blank" rel="noopener">GitHub</a>
       <a href="dev-docs.html">开发者文档</a>
       <a href="download.html">下载中心</a>
+      <a href="#game">世界统一</a>
     </div>
     <div>© 2024-2026 10Y·灵逸云科技</div>
   </div>
@@ -691,6 +841,39 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
     } else { on.forEach(function(c){c.classList.add('on')}); }
   }
   setTimeout(lightMatrix, reduce?0:900);
+
+  // 世界统一 · 像素世界地图（28×13）
+  var pmap=document.getElementById('pixelMap');
+  if(pmap){
+    var W=28,H=13;
+    // 用字符串画出粗略世界版图：L=陆地 S=雪原 D=沙漠 O=己方
+    var rows=[
+      "....SSSS......SSSS.........",
+      "...SSSSSS....SSSSS..LLL....",
+      "..LLLLLLLL..LLLLLLL.LLLLL..",
+      ".LLLLLLLLLL.LLLLLLLLLLLLLL.",
+      ".LLLDDLLLLL..LLLLLL.LLLLLL.",
+      "..LLDDLLLL...LLLLL..LLLL...",
+      "...LLLLLL.....LLLL..OOO....",
+      "....LLLL......LLL...OOOO...",
+      "...LLLLLLL....LLLL..OOO....",
+      "..LLLLLLLLL..LLLLLL.....L..",
+      "...LLLLLLL...LLLLLLL..LL...",
+      "....LLL.......LLLL.........",
+      "..........................."
+    ];
+    var cls={'.':'sea','L':'land','S':'snow','D':'sand','O':'own'};
+    var frag2=document.createDocumentFragment();
+    for(var r=0;r<H;r++){
+      var line=rows[r]||'';
+      for(var c=0;c<W;c++){
+        var cell=document.createElement('i');
+        cell.className=cls[(line[c]||'.')]||'sea';
+        frag2.appendChild(cell);
+      }
+    }
+    pmap.appendChild(frag2);
+  }
 
   // Hero 入场
   var heroAn=document.querySelectorAll('.hero-an');
